@@ -1,13 +1,27 @@
-# Venomason
+# Amir Khodabakhsh
 
-**Founder of NeuralDraft LLC · San Francisco · Creator of [ParkingBreaker](https://parkingbreaker.com)**
+Founder of NeuralDraft LLC, based in California.
 
-I build software for problems people shouldn't have to spend their afternoon solving. Right now that's ParkingBreaker, a project that helps drivers figure out how to dispute a parking ticket and review what they're sending before it goes out.
+I'm a developer building [ParkingBreaker](https://github.com/venomason/ParkingBreaker), software that helps drivers prepare a mailed parking-ticket appeal. I use AI to build quickly, and I focus on testing the parts that are costly to get wrong: service outages, retries that could create duplicates, and whether the person using the app knows what to do next.
 
-### How I build
+## ParkingBreaker
 
-I use AI to move faster, then test the parts I'd hate to get wrong: what happens when a service goes down, whether a retry can create a duplicate, and whether the person using the app knows what to do next. I want a test to tell me what passed, where it stopped, and what evidence it left behind.
+ParkingBreaker helps drivers prepare a mailed parking-ticket appeal when the issuing agency's filing rules can be verified. The driver uploads both sides of the ticket, confirms the ticket facts, writes their own statement, and reviews the exact packet before it goes to print. The project is currently a [public preview](https://parkingbreaker.com); paid intake is closed.
 
-I call myself a **vibe coder** without apology. I'm interested in how much one person can build with frontier AI and a willingness to test their own work. The way you get to the code matters less to me than understanding it, verifying it, and owning the result.
+How an appeal moves through the system:
 
-**Tools I work with:** Python, TypeScript, JavaScript, HTML, CSS, and Shell.
+1. **Ticket reading.** The driver uploads photos of both sides of the ticket. Configurable OCR providers transcribe the ticket, with an optional secondary reader for escalation, and the driver confirms the facts.
+2. **Verification.** A FastAPI backend checks the issuer, appeal stage, deadline and mailing instructions against official sources. If permission is missing or instructions are unresolved, checkout stops before any card hold, and the driver is shown the next step.
+3. **Exact approval.** When the case is verified and feasible for mail, Stripe authorizes a card hold, and the driver approves the exact PDF and envelope. Any later change requires a fresh approval.
+4. **Mailing and reconciliation.** A background worker submits the approved packet to Lob. After a timeout or restart, it reconciles the original authorization and print request using provider evidence and the same case references, so operations are not duplicated.
+
+## Tech stack
+
+- **Backend:** Python, FastAPI, SQLite
+- **Frontend:** Next.js, React, TypeScript
+- **Integrations:** Stripe (payments), Lob (print and mail), multiple AI/OCR model providers with role-based routing
+- **Infrastructure and quality:** Docker, Google Cloud Build, Playwright, pytest, mypy, Ruff
+
+## Repositories
+
+- [ParkingBreaker](https://github.com/venomason/ParkingBreaker): the main project, described above.
